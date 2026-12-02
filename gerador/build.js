@@ -1031,7 +1031,7 @@ globalThis.__BANCA_HOME = proxBancas.length ? `<section class="blk" aria-labelle
     corpo: `
 <div class="kpis">
 <div class="kpi gold"><b>${diss.length}</b><span>dissertações defendidas</span><small>de ${anos[0]} a ${anos[anos.length - 1]}</small></div>
-<div class="kpi"><b>${proxBancas.filter(b => !b.q).length}</b><span>${proxBancas.filter(b => !b.q).length === 1 ? "defesa agendada" : "defesas agendadas"}</span><small>${proxBancas.length ? "próxima em " + cuiaba(proxBancas[0].ini).getUTCDate() + "/" + (cuiaba(proxBancas[0].ini).getUTCMonth() + 1) : "novas datas em breve"}</small></div>
+<div class="kpi" data-bk-kpi="${esc(JSON.stringify(proxBancas.map(b => [b.ini.getTime(), b.q ? 1 : 0])))}"><b>${proxBancas.filter(b => !b.q).length}</b><span>${proxBancas.filter(b => !b.q).length === 1 ? "defesa agendada" : "defesas agendadas"}</span><small>${proxBancas.length ? "próxima em " + cuiaba(proxBancas[0].ini).getUTCDate() + "/" + (cuiaba(proxBancas[0].ini).getUTCMonth() + 1) : "novas datas em breve"}</small></div>
 <div class="kpi"><b>${ext_.size}</b><span>instituições externas</span><small>nas bancas divulgadas aqui</small></div>
 <div class="kpi"><b>${porAno[anos[anos.length - 1]] || 0}</b><span>defesas em ${anos[anos.length - 1]}</span><small>até agora</small></div>
 </div>

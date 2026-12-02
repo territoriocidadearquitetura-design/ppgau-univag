@@ -166,6 +166,13 @@
       : `Faltam <b>${pl(d, "dia", "dias")}</b> e ${pl(h, "hora", "horas")} para a abertura. Sala híbrida: presencial e ao vivo.`;
   });
   tick(); setInterval(tick, 30000);
+  // KPI da página de bancas: conta só as defesas que ainda não aconteceram e mostra a data da próxima banca.
+  document.querySelectorAll("[data-bk-kpi]").forEach(el => {
+    const fut = JSON.parse(el.dataset.bkKpi).filter(([t]) => t + 3 * 36e5 > Date.now()), n = fut.filter(([, q]) => !q).length;
+    const [b, sp, sm] = el.children, c = fut.length ? new Date(fut[0][0] - 4 * 36e5) : null;
+    b.textContent = n; sp.textContent = n === 1 ? "defesa agendada" : "defesas agendadas";
+    sm.textContent = c ? "próxima em " + c.getUTCDate() + "/" + (c.getUTCMonth() + 1) : "novas datas em breve";
+  });
   // Banca da página inicial: sai da capa quando termina.
   document.querySelectorAll("[data-ate]").forEach(el => { if (Date.now() > +el.dataset.ate) (el.closest("section[aria-labelledby=h-banca]") || el).remove(); });
 })();
