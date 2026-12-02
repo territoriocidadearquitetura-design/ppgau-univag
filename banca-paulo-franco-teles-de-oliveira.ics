@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PPGAU UNIVAG//Site//PT
+BEGIN:VEVENT
+UID:banca-paulo-franco-teles-de-oliveira@ppgau-univag
+DTSTAMP:20261202T174606Z
+DTSTART:20261214T173000Z
+DTEND:20261214T193000Z
+SUMMARY:Defesa de dissertação: Paulo Franco Teles de Oliveira
+DESCRIPTION:Regularização Fundiária Urbana no Bairro Sobral\, Rio Branco (AC): condições de efetividade da Reurb-S entre a titulação e a integração territorial
+LOCATION:Google Meet https://meet.google.com/gxr-mqrz-vuf
+URL:https://meet.google.com/gxr-mqrz-vuf
+END:VEVENT
+END:VCALENDAR

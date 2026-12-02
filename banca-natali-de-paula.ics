@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PPGAU UNIVAG//Site//PT
+BEGIN:VEVENT
+UID:banca-natali-de-paula@ppgau-univag
+DTSTAMP:20261202T174606Z
+DTSTART:20261204T173000Z
+DTEND:20261204T193000Z
+SUMMARY:Defesa de dissertação: Natali de Paula
+DESCRIPTION:A paisagem performativa do Siriri: patrimônio\, território e políticas culturais na capital mato-grossense
+LOCATION:Zoom https://us02web.zoom.us/j/86942474755?pwd=V7rRgukY5SCNjRelCirIHiD5lRn0JH.1
+URL:https://us02web.zoom.us/j/86942474755?pwd=V7rRgukY5SCNjRelCirIHiD5lRn0JH.1
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PPGAU UNIVAG//Site//PT
+BEGIN:VEVENT
+UID:banca-alex-sandro-morais-do-nascimento@ppgau-univag
+DTSTAMP:20261202T174606Z
+DTSTART:20261211T130000Z
+DTEND:20261211T150000Z
+SUMMARY:Defesa de dissertação: Alex Sandro Morais do Nascimento
+DESCRIPTION:Avaliação da Mobilidade Urbana em Lucas do Rio Verde e Sorriso\, Mato Grosso\, a partir do Índice de Mobilidade Urbana Sustentável (IMUS) Simplificado
+LOCATION:Zoom https://us02web.zoom.us/j/82287009940?pwd=nDqEO3K4BE936LiBico3rktkNbFE33.1
+URL:https://us02web.zoom.us/j/82287009940?pwd=nDqEO3K4BE936LiBico3rktkNbFE33.1
+END:VEVENT
+END:VCALENDAR

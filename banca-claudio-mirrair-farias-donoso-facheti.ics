@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PPGAU UNIVAG//Site//PT
+BEGIN:VEVENT
+UID:banca-claudio-mirrair-farias-donoso-facheti@ppgau-univag
+DTSTAMP:20261202T174606Z
+DTSTART:20261217T173000Z
+DTEND:20261217T193000Z
+SUMMARY:Defesa de dissertação: Claudio Mirrair Farias Donoso Facheti
+DESCRIPTION:Paisagismo Ecológico e Infraestrutura Verde no Planejamento Urbano: uma leitura multiescalar do lote à cidade
+LOCATION:Google Meet https://meet.google.com/gxr-mqrz-vuf
+URL:https://meet.google.com/gxr-mqrz-vuf
+END:VEVENT
+END:VCALENDAR

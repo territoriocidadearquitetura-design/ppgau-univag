@@ -205,6 +205,7 @@ const P = [];
   const vistos = new Set(), AGENDA = [];
   for (const x of CALI.sessoes) { if (!x.data) continue; const k = x.data + x.nome; if (vistos.has(k)) continue; vistos.add(k); AGENDA.push({ d: x.data, h: hCurta(x.h), n: x.nome, c: corCat(x.cat + " " + x.nome) }); }
   AGENDA.sort((a, b) => a.d.localeCompare(b.d) || a.h.localeCompare(b.h));
+  globalThis.__AGENDA = AGENDA;
   // Livro em 3D (capa, lombada, miolo) usado nas chamadas da Início.
   const livro3d = (src, cls = "") => `<span class="liv ${cls}"><span class="liv-fr" style="background-image:url('${src}')"></span><span class="liv-lo"></span><span class="liv-mi"></span><span class="liv-tr"></span></span>`;
   const ILU_AUTO = `<svg class="ilu-auto" viewBox="0 0 160 170" aria-hidden="true"><rect x="22" y="22" width="112" height="140" rx="12" fill="#fff"/><rect x="22" y="22" width="112" height="140" rx="12" fill="none" stroke="#febf01" stroke-width="4"/><rect x="55" y="12" width="46" height="22" rx="7" fill="#febf01"/><circle cx="78" cy="23" r="4" fill="#02205f"/>${[0, 1, 2, 3].map(i => `<rect x="42" y="${56 + i * 25}" width="16" height="16" rx="4" fill="none" stroke="#02205f" stroke-width="2.5"/><path class="ck ck${i}" d="M45 ${64 + i * 25} l4 4 l8 -9" fill="none" stroke="#1baf7a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="${59 + i * 25}" width="${[52, 44, 50, 36][i]}" height="5" rx="2.5" fill="#c9d4ee"/><rect x="66" y="${67 + i * 25}" width="${[34, 40, 28, 42][i]}" height="4" rx="2" fill="#e3e9f6"/>`).join("")}<g class="lapis"><path d="M118 132 l26 -26 l8 8 l-26 26 z" fill="#febf01"/><path d="M118 132 l-5 13 l13 -5 z" fill="#f3d9a6"/><path d="M144 106 l4 -4 a5.6 5.6 0 0 1 8 8 l-4 4 z" fill="#eb6834"/></g><g class="estrelas" fill="#febf01"><path d="M10 40 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/><path d="M146 30 l2 5 5 .5 -4 3.5 1 5 -4 -2.5 -4 2.5 1 -5 -4 -3.5 5 -.5z"/></g></svg>`;
@@ -954,6 +955,15 @@ ${anos.map(a => `<div class="vn-ano"><h3>${a}<small>Volume ${ED.find(e => e[3] =
 // Para divulgar uma banca: acrescente uma linha em BANCAS (dt no horário de Cuiabá, -04:00). Bancas futuras aparecem
 // na página inicial com contagem regressiva e saem sozinhas depois do horário.
 const BANCAS = [
+  // Bancas de dezembro de 2026, enviadas pela coordenação em 02/12/2026.
+  { al: "Claudio Mirrair Farias Donoso Facheti", ti: "Paisagismo Ecológico e Infraestrutura Verde no Planejamento Urbano: uma leitura multiescalar do lote à cidade", dt: "2026-12-17T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Erica Lemos Gulinelli",
+    banca: [["Sandra Medina Benini", "PPGAU UNIVAG", "orientadora"], ["Erica Lemos Gulinelli", "PPGAU UNIVAG", "coorientadora"], ["Flávia Maria de Moura Santos", "UFMT", "membro externo"], ["Jeane Aparecida Rombi de Godoy", "PPGAU UNIVAG", "membro interno"]], sala: "Google Meet", link: "https://meet.google.com/gxr-mqrz-vuf" },
+  { al: "Paulo Franco Teles de Oliveira", ti: "Regularização Fundiária Urbana no Bairro Sobral, Rio Branco (AC): condições de efetividade da Reurb-S entre a titulação e a integração territorial", dt: "2026-12-14T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Jeane Aparecida Rombi de Godoy",
+    banca: [["Sandra Medina Benini", "PPGAU UNIVAG", "presidente e orientadora"], ["Jeane Aparecida Rombi de Godoy", "PPGAU UNIVAG", "coorientadora"], ["Maria Isabel Imbrunito", "PPGAU FAU-Mackenzie", "membro externo"], ["Jessica Seabra", "PPGAU UNIVAG", "membro interno"]], sala: "Google Meet", link: "https://meet.google.com/gxr-mqrz-vuf" },
+  { al: "Alex Sandro Morais do Nascimento", ti: "Avaliação da Mobilidade Urbana em Lucas do Rio Verde e Sorriso, Mato Grosso, a partir do Índice de Mobilidade Urbana Sustentável (IMUS) Simplificado", dt: "2026-12-11T09:00:00-04:00", h: "9h (Cuiabá) · 10h (Brasília)", or: "Gisele Carignani", co: "Natallia Sanches e Souza",
+    banca: [["Gisele Carignani", "PPGAU UNIVAG", "orientadora"], ["Natallia Sanches e Souza", "PPGAU UNIVAG", "coorientadora"], ["Erica Lemos Gulinelli", "PPGAU UNIVAG", "membro interno"], ["Renata Cardoso Magagnin", "UNESP Bauru", "membro externo"]], sala: "Zoom", link: "https://us02web.zoom.us/j/82287009940?pwd=nDqEO3K4BE936LiBico3rktkNbFE33.1" },
+  { al: "Natali de Paula", ti: "A paisagem performativa do Siriri: patrimônio, território e políticas culturais na capital mato-grossense", dt: "2026-12-04T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Erica Lemos Gulinelli", co: "Sandra Medina Benini",
+    banca: [["Erica Lemos Gulinelli", "PPGAU UNIVAG", "orientadora"], ["Sandra Medina Benini", "PPGAU UNIVAG", "coorientadora"], ["Gisele Carignani", "PPGAU UNIVAG", "membro interno"], ["Juliana Cavalini Lendimuth", "PPGARQ FAAC/UNESP", "membro externo"]], sala: "Zoom", link: "https://us02web.zoom.us/j/86942474755?pwd=V7rRgukY5SCNjRelCirIHiD5lRn0JH.1" },
   { al: "Emili Sayuri Takimoto", ti: "Vulnerabilidade climática: uma análise sobre o Córrego do Barbado em Cuiabá-MT", dt: "2026-10-21T14:00:00-04:00", h: "14h (Cuiabá) · 15h (Brasília)", or: "Diana Carolina Jesus de Paula", co: "Natallia Sanches e Souza",
     banca: [["Diana Carolina Jesus de Paula", "PPGAU UNIVAG", "presidente e orientadora"], ["Natallia Sanches e Souza", "PPGAU UNIVAG", "coorientadora"], ["Erica Lemos Gulinelli", "PPGAU UNIVAG", "membro interno"], ["Carlina Maciel", "FAU Mackenzie", "membro externo"]], sala: "Zoom", link: "https://us02web.zoom.us/j/84047081679" },
   { al: "Tatiane Cristine Silva Kono de Oliveira", ti: "Matriz de maturidade BIM na administração pública municipal: adaptação e aplicação como instrumento de gestão estratégica", dt: "2026-08-28T13:00:00-04:00", h: "13h (Cuiabá) · 14h (Brasília)", or: "Fábio Friol Guedes de Paiva", co: "Angelo Palmisano",
@@ -971,6 +981,11 @@ const BANCAS = [
   { al: "Leily Francy Leite de Oliveira Monteiro da Silva", ti: "Avaliação da qualidade ambiental urbana: um estudo de caso do Bairro Cristo Rei, Várzea Grande-MT", dt: "2025-12-03T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Jeane Aparecida Rombi de Godoy",
     banca: [["Geise Brizotti Pasquotto", "PPGARQ/UNESP", "membro externo"], ["Natallia Sanches e Souza", "PPGAU UNIVAG", "membro interno"]], sala: "Google Meet" }
 ].map(b => ({ ...b, ini: new Date(b.dt.length > 10 ? b.dt : b.dt + "T12:00:00-04:00") }));
+// Exames de qualificação divulgados (aparecem em "Próximas bancas" e na agenda, mas não contam como defesa).
+const QUALIS = [
+  { q: 1, al: "Vandreia Cristiane Fernandes Santos Pironnet", ti: "Infraestrutura Verde Urbana em Tangará da Serra (MT): uma análise das potencialidades e fragilidades socioambientais do território", dt: "2026-12-15T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Jeane Aparecida Rombi de Godoy",
+    banca: [["Sandra Medina Benini", "PPGAU UNIVAG", "presidente e orientadora"], ["Jeane Aparecida Rombi de Godoy", "PPGAU UNIVAG", "coorientadora"], ["Geise Brizotti Pasquotto", "PPGEU/UFSCar", "membro externo"], ["Erica Lemos Gulinelli", "PPGAU UNIVAG", "membro interno"]], sala: "" }
+].map(b => ({ ...b, ini: new Date(b.dt) }));
 const AGORA = new Date();
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
@@ -980,16 +995,22 @@ const dataLonga = d => { const c = cuiaba(d); return `${SEMANA[c.getUTCDay()]}, 
 const pagDoc = n => { const d = corpo.find(x => semAc(x.n) === semAc(n)); return d ? `docente-${slugN(d.n)}.html` : ""; };
 const nomeLink = n => { const h = pagDoc(n); return h ? `<a href="${h}">${esc(n)}</a>` : esc(n); };
 const icsBanca = b => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PPGAU UNIVAG//Site//PT", "BEGIN:VEVENT", `UID:banca-${slugN(b.al)}@ppgau-univag`, "DTSTAMP:" + AGORA.toISOString().replace(/[-:]|\.\d+/g, ""),
-  "DTSTART:" + b.ini.toISOString().replace(/[-:]|\.\d+/g, ""), "DTEND:" + new Date(b.ini.getTime() + 2 * 36e5).toISOString().replace(/[-:]|\.\d+/g, ""), `SUMMARY:Defesa de dissertação: ${b.al}`,
+  "DTSTART:" + b.ini.toISOString().replace(/[-:]|\.\d+/g, ""), "DTEND:" + new Date(b.ini.getTime() + 2 * 36e5).toISOString().replace(/[-:]|\.\d+/g, ""), `SUMMARY:${b.q ? "Exame de qualificação" : "Defesa de dissertação"}: ${b.al}`,
   `DESCRIPTION:${b.ti.replace(/[,;]/g, "\\$&")}`, `LOCATION:${b.sala}${b.link ? " " + b.link : ""}`, b.link ? "URL:" + b.link : "", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n") + "\r\n";
-const proxBancas = BANCAS.filter(b => b.ini.getTime() + 3 * 36e5 > AGORA.getTime()).sort((a, b) => a.ini - b.ini);
+const proxBancas = [...BANCAS, ...QUALIS].filter(b => b.ini.getTime() + 3 * 36e5 > AGORA.getTime()).sort((a, b) => a.ini - b.ini);
 // Cartão de banca futura, usado na página de bancas e na página inicial.
 const bancaProx = b => { const c = cuiaba(b.ini); return `<div class="evd bk-prox" data-ate="${b.ini.getTime() + 3 * 36e5}"><div class="evd-data" aria-hidden="true"><span>${MESES[c.getUTCMonth()].slice(0, 3)}</span><b>${c.getUTCDate()}</b><span>${c.getUTCFullYear()}</span></div>
-<div class="evd-t"><span class="eyebrow">Defesa de dissertação · aberta ao público</span><h3>${esc(b.ti)}</h3>
-<p><b>${esc(b.al)}</b> · ${dataLonga(b.ini)}${b.h ? ", " + esc(b.h) : ""} · on-line pelo ${esc(b.sala)}</p>
+<div class="evd-t"><span class="eyebrow">${b.q ? "Exame de qualificação" : "Defesa de dissertação · aberta ao público"}</span><h3>${esc(b.ti)}</h3>
+<p><b>${esc(b.al)}</b> · ${dataLonga(b.ini)}${b.h ? ", " + esc(b.h) : ""}${b.sala ? " · on-line pelo " + esc(b.sala) : ""}</p>
 <ul class="bk-banca">${b.banca.map(([n, i, p]) => `<li><b>${esc(n)}</b><span>${esc(i)} · ${esc(p)}</span></li>`).join("")}</ul>
-<div class="evd-cont" data-contagem="${b.dt}" data-modo="caixas" data-rotulo="para a defesa" data-dur="3" data-fim="Defesa realizada" aria-live="off"></div>
+<div class="evd-cont" data-contagem="${b.dt}" data-modo="caixas" data-rotulo="${b.q ? "para a qualificação" : "para a defesa"}" data-dur="3" data-fim="${b.q ? "Qualificação realizada" : "Defesa realizada"}" aria-live="off"></div>
 <div class="evd-btns">${b.link ? `<a class="btn" href="${esc(b.link)}" target="_blank" rel="noopener">Entrar na sala (${esc(b.sala)}) ${ICO.seta}</a>` : ""}<a class="btn sec" href="banca-${slugN(b.al)}.ics" download>${ICO.agenda.replace(/width="26" height="26"/, 'width="18" height="18"')}Salvar na agenda</a></div></div></div>`; };
+// Bancas futuras também na agenda da Início.
+{
+  const pI = P.find(p => p.arq === "index.html"), AG = globalThis.__AGENDA;
+  if (pI && AG) { for (const b of proxBancas) { const c = cuiaba(b.ini); AG.push({ d: b.dt.slice(0, 10), h: `${c.getUTCHours()}h${c.getUTCMinutes() ? String(c.getUTCMinutes()).padStart(2, "0") : ""}`, n: `${b.q ? "Qualificação" : "Defesa"}: ${b.al}`, c: "#1d3f8f" }); }
+    const hN = h => parseFloat(String(h).replace("h", ".")) || 0; AG.sort((a, b) => a.d.localeCompare(b.d) || hN(a.h) - hN(b.h)); pI.js = "globalThis.AGENDA = " + JSON.stringify(AG) + ";"; }
+}
 globalThis.__BANCA_HOME = proxBancas.length ? `<section class="blk" aria-labelledby="h-banca"><h2 id="h-banca">Próxima defesa</h2>${bancaProx(proxBancas[0])}<p style="margin-top:12px"><a href="bancas.html">Todas as bancas e defesas →</a></p></section>` : "";
 {
   const pass = BANCAS.filter(b => !proxBancas.includes(b)).sort((a, b) => b.ini - a.ini);
@@ -1003,11 +1024,11 @@ globalThis.__BANCA_HOME = proxBancas.length ? `<section class="blk" aria-labelle
     corpo: `
 <div class="kpis">
 <div class="kpi gold"><b>${diss.length}</b><span>dissertações defendidas</span><small>de ${anos[0]} a ${anos[anos.length - 1]}</small></div>
-<div class="kpi"><b>${proxBancas.length}</b><span>${proxBancas.length === 1 ? "defesa agendada" : "defesas agendadas"}</span><small>${proxBancas.length ? "próxima em " + cuiaba(proxBancas[0].ini).getUTCDate() + "/" + (cuiaba(proxBancas[0].ini).getUTCMonth() + 1) : "novas datas em breve"}</small></div>
+<div class="kpi"><b>${proxBancas.filter(b => !b.q).length}</b><span>${proxBancas.filter(b => !b.q).length === 1 ? "defesa agendada" : "defesas agendadas"}</span><small>${proxBancas.length ? "próxima em " + cuiaba(proxBancas[0].ini).getUTCDate() + "/" + (cuiaba(proxBancas[0].ini).getUTCMonth() + 1) : "novas datas em breve"}</small></div>
 <div class="kpi"><b>${ext_.size}</b><span>instituições externas</span><small>nas bancas divulgadas aqui</small></div>
 <div class="kpi"><b>${porAno[anos[anos.length - 1]] || 0}</b><span>defesas em ${anos[anos.length - 1]}</span><small>até agora</small></div>
 </div>
-<section class="blk" aria-labelledby="h-prox"><h2 id="h-prox">Próximas defesas</h2>
+<section class="blk" aria-labelledby="h-prox"><h2 id="h-prox">Próximas bancas</h2>
 ${proxBancas.length ? proxBancas.map(bancaProx).join("") : `<div class="card"><p>Não há defesas agendadas no momento. As próximas bancas aparecem aqui assim que a coordenação divulga.</p></div>`}
 <p class="meta" style="margin-top:12px">Para assistir, basta entrar pelo link no horário. Câmera e microfone desligados durante a apresentação.</p></section>
 
