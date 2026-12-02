@@ -1015,10 +1015,10 @@ const bancaProx = b => { const c = cuiaba(b.ini); return `<div class="evd bk-pro
 {
   const MC = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], SC = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
   const lis = proxBancas.slice(0, 5).map((b, i) => { const c = cuiaba(b.ini); return `<li${i ? "" : ' class="ag-1"'} style="--c:${b.q ? "#c99700" : "#1baf7a"}" data-ate="${b.ini.getTime() + 3 * 36e5}"><time datetime="${b.dt.slice(0, 10)}"><b>${c.getUTCDate()}</b>${MC[c.getUTCMonth()]}</time><div><span class="ag-q">${SC[c.getUTCDay()]} · ${c.getUTCHours()}h${c.getUTCMinutes() ? String(c.getUTCMinutes()).padStart(2, "0") : ""}</span><span class="ag-n">${b.q ? "Qualificação" : "Defesa"}: ${esc(b.al)}</span></div></li>`; }).join("");
-  globalThis.__BANCAS_CH = proxBancas.length ? `<div class="ch-item ch-agenda"><div class="ch-cab"><span class="ao-vivo"><i></i>Próximas bancas · abertas ao público</span><a href="bancas.html">Ver tudo</a></div><ol class="ag-lista">${lis}</ol></div>\n` : "";
-  globalThis.__BANCAS_DOT = proxBancas.length ? `<button type="button" aria-label="Próximas bancas"><span>Próximas bancas</span></button>` : "";
+  globalThis.__BANCAS_CH = proxBancas.length ? `<div class="ch-item ch-agenda ch-bancas"><div class="ch-cab"><span class="ao-vivo"><i></i>Próximas bancas · abertas ao público</span><a href="bancas.html">Ver tudo</a></div><ol class="ag-lista">${lis}</ol></div>\n` : "";
+  globalThis.__BANCAS_DOT = proxBancas.length ? `<button type="button" class="pt-bancas" aria-label="Próximas bancas"><span>Próximas bancas</span></button>` : "";
 }
-globalThis.__BANCA_HOME = proxBancas.length ? `<section class="blk" aria-labelledby="h-banca"><h2 id="h-banca">Próxima defesa</h2>${bancaProx(proxBancas[0])}<p style="margin-top:12px"><a href="bancas.html">Todas as bancas e defesas →</a></p></section>` : "";
+globalThis.__BANCA_HOME = proxBancas.some(b => !b.q) ? `<section class="blk" aria-labelledby="h-banca"><h2 id="h-banca">Próxima defesa</h2>${proxBancas.filter(b => !b.q).map(bancaProx).join("")}<p style="margin-top:12px"><a href="bancas.html">Todas as bancas e defesas →</a></p></section>` : "";
 {
   const pass = BANCAS.filter(b => !proxBancas.includes(b)).sort((a, b) => b.ini - a.ini);
   const diss = [...BASE.dissertacoes].sort((a, b) => b[0].localeCompare(a[0]) || a[2].localeCompare(b[2], "pt-BR"));

@@ -140,6 +140,9 @@
   // Carrossel de chamadas na capa da Início.
   const car = $(".chamadas");
   if (car) {
+    // Chamada das bancas: tira as já realizadas e some quando não sobra nenhuma.
+    const chB = $(".ch-bancas", car);
+    if (chB) { $$("[data-ate]", chB).forEach(li => { if (Date.now() > +li.dataset.ate) li.remove(); }); const l1 = $("li", chB); if (l1) l1.classList.add("ag-1"); else { chB.remove(); const pb = $(".pt-bancas", car); if (pb) pb.remove(); } }
     const itens = $$(".ch-item", car), pontos = $$(".ch-pontos button", car);
     let at = 0, timer;
     const vai = n => { at = (n + itens.length) % itens.length; itens.forEach((it, i) => { it.classList.toggle("on", i === at); it.setAttribute("aria-hidden", i !== at); it.querySelectorAll("a").forEach(a => a.tabIndex = i === at ? 0 : -1); }); pontos.forEach((p, i) => p.setAttribute("aria-current", i === at)); };
@@ -174,7 +177,10 @@
     sm.textContent = c ? "próxima em " + c.getUTCDate() + "/" + (c.getUTCMonth() + 1) : "novas datas em breve";
   });
   // Banca da página inicial: sai da capa quando termina.
-  document.querySelectorAll("[data-ate]").forEach(el => { if (Date.now() > +el.dataset.ate) (el.closest("section[aria-labelledby=h-banca]") || el).remove(); });
+  // Bancas já realizadas saem sozinhas; na Início fica visível só a próxima defesa (a seguinte entra no lugar).
+  document.querySelectorAll("[data-ate]").forEach(el => { if (Date.now() > +el.dataset.ate) el.remove(); });
+  const secB = document.querySelector("section[aria-labelledby=h-banca]");
+  if (secB) { const cs = secB.querySelectorAll(".bk-prox"); if (!cs.length) secB.remove(); else cs.forEach((c, i) => { if (i) c.hidden = true; }); }
 })();
 
 // Imprimir ou salvar em PDF: abre tudo o que está recolhido, mostra todas as abas e põe a data no cabeçalho do relatório.
