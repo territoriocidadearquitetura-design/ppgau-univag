@@ -38,3 +38,9 @@ RX13 = [
  (r"^(sex|sáb|seg|ter|qua|qui|dom) · (\d+)h · amanhã$", "{1*} · {2}:00 · tomorrow", "{1*} · {2} h · mañana", "{1*} · {2} h · demain", "{1*} · {2}:00 · domani"),
  (r"^(sex|sáb|seg|ter|qua|qui|dom) · (\d+)h · hoje$", "{1*} · {2}:00 · today", "{1*} · {2} h · hoy", "{1*} · {2} h · aujourd'hui", "{1*} · {2}:00 · oggi"),
 ]
+# Chamada das bancas no carrossel da Início (02/12/2026)
+X13 += [("Próximas bancas · abertas ao público", "Upcoming committees · open to the public", "Próximas bancas · abiertas al público", "Prochains jurys · ouverts au public", "Prossime commissioni · aperte al pubblico")]
+RX13 += [
+ (r"^(sex|sáb|seg|ter|qua|qui|dom) · (\d+)h(\d\d)$", "{1*} · {2}:{3}", "{1*} · {2}:{3}", "{1*} · {2} h {3}", "{1*} · {2}:{3}"),
+ (r"^(sex|sáb|seg|ter|qua|qui|dom) · (\d+)h$", "{1*} · {2}:00", "{1*} · {2}:00", "{1*} · {2} h", "{1*} · {2}:00"),
+]
