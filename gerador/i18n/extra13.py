@@ -44,3 +44,5 @@ RX13 += [
  (r"^(sex|sáb|seg|ter|qua|qui|dom) · (\d+)h(\d\d)$", "{1*} · {2}:{3}", "{1*} · {2}:{3}", "{1*} · {2} h {3}", "{1*} · {2}:{3}"),
  (r"^(sex|sáb|seg|ter|qua|qui|dom) · (\d+)h$", "{1*} · {2}:00", "{1*} · {2}:00", "{1*} · {2} h", "{1*} · {2}:00"),
 ]
+# Banca da Vanessa (03/12/2026)
+X13 += [("quinta-feira, 10 de dezembro de 2026, 13h30 (Cuiabá) · 14h30 (Brasília)", "Thursday, December 10, 2026, 1:30 pm (Cuiabá) · 2:30 pm (Brasília)", "jueves, 10 de diciembre de 2026, 13:30 (Cuiabá) · 14:30 (Brasilia)", "jeudi 10 décembre 2026, 13 h 30 (Cuiabá) · 14 h 30 (Brasília)", "giovedì 10 dicembre 2026, 13:30 (Cuiabá) · 14:30 (Brasília)")]

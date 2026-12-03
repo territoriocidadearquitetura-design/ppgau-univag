@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PPGAU UNIVAG//Site//PT
+BEGIN:VEVENT
+UID:banca-vanessa-knutzen-lourenco@ppgau-univag
+DTSTAMP:20261203T210706Z
+DTSTART:20261210T173000Z
+DTEND:20261210T193000Z
+SUMMARY:Defesa de dissertação: Vanessa Knutzen Lourenço
+DESCRIPTION:Análise das condições da infraestrutura para mobilidade ativa em Campo Novo do Parecis (MT): subsídios ao planejamento urbano
+LOCATION:
+END:VEVENT
+END:VCALENDAR

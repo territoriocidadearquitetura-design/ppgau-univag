@@ -956,6 +956,8 @@ ${anos.map(a => `<div class="vn-ano"><h3>${a}<small>Volume ${ED.find(e => e[3] =
 // na página inicial com contagem regressiva e saem sozinhas depois do horário.
 const BANCAS = [
   // Bancas de dezembro de 2026, enviadas pela coordenação em 02/12/2026.
+  { al: "Vanessa Knutzen Lourenço", ti: "Análise das condições da infraestrutura para mobilidade ativa em Campo Novo do Parecis (MT): subsídios ao planejamento urbano", dt: "2026-12-10T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Erica Lemos Gulinelli", co: "Gisele Carignani",
+    banca: [["Erica Lemos Gulinelli", "PPGAU UNIVAG", "presidente e orientadora"], ["Gisele Carignani", "PPGAU UNIVAG", "coorientadora"], ["Lívia Paula Zanelli de Morais", "LEAUC IAU/USP", "membro externo"], ["Jeane Aparecida Rombi de Godoy", "PPGAU UNIVAG", "membro interno"]], sala: "" },
   { al: "Claudio Mirrair Farias Donoso Facheti", ti: "Paisagismo Ecológico e Infraestrutura Verde no Planejamento Urbano: uma leitura multiescalar do lote à cidade", dt: "2026-12-17T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Erica Lemos Gulinelli",
     banca: [["Sandra Medina Benini", "PPGAU UNIVAG", "orientadora"], ["Erica Lemos Gulinelli", "PPGAU UNIVAG", "coorientadora"], ["Flávia Maria de Moura Santos", "UFMT", "membro externo"], ["Jeane Aparecida Rombi de Godoy", "PPGAU UNIVAG", "membro interno"]], sala: "Google Meet", link: "https://meet.google.com/gxr-mqrz-vuf" },
   { al: "Paulo Franco Teles de Oliveira", ti: "Regularização Fundiária Urbana no Bairro Sobral, Rio Branco (AC): condições de efetividade da Reurb-S entre a titulação e a integração territorial", dt: "2026-12-14T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Jeane Aparecida Rombi de Godoy",
@@ -982,9 +984,8 @@ const BANCAS = [
     banca: [["Geise Brizotti Pasquotto", "PPGARQ/UNESP", "membro externo"], ["Natallia Sanches e Souza", "PPGAU UNIVAG", "membro interno"]], sala: "Google Meet" }
 ].map(b => ({ ...b, ini: new Date(b.dt.length > 10 ? b.dt : b.dt + "T12:00:00-04:00") }));
 // Exames de qualificação divulgados (aparecem em "Próximas bancas" e na agenda, mas não contam como defesa).
+// Qualificação da Vandreia (15/12/2026) cancelada; retirada em 03/12/2026.
 const QUALIS = [
-  { q: 1, al: "Vandreia Cristiane Fernandes Santos Pironnet", ti: "Infraestrutura Verde Urbana em Tangará da Serra (MT): uma análise das potencialidades e fragilidades socioambientais do território", dt: "2026-12-15T13:30:00-04:00", h: "13h30 (Cuiabá) · 14h30 (Brasília)", or: "Sandra Medina Benini", co: "Jeane Aparecida Rombi de Godoy",
-    banca: [["Sandra Medina Benini", "PPGAU UNIVAG", "presidente e orientadora"], ["Jeane Aparecida Rombi de Godoy", "PPGAU UNIVAG", "coorientadora"], ["Geise Brizotti Pasquotto", "PPGEU/UFSCar", "membro externo"], ["Erica Lemos Gulinelli", "PPGAU UNIVAG", "membro interno"]], sala: "" }
 ].map(b => ({ ...b, ini: new Date(b.dt) }));
 const AGORA = new Date();
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
