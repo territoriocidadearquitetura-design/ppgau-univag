@@ -223,7 +223,9 @@ const addOb = (p, ano, ref, cat) => {
   if (!obNovas.has(p.n)) obNovas.set(p.n, []); obNovas.get(p.n).push([ano, t, veiculoDe(ref), doi ? "https://doi.org/" + doi : "", docsNaRef(ref)]);
 };
 const OB_CAT = new Set(["art", "cap", "tc", "rex"]);
-for (const x of pos) {
+// Pós-doutorandos: por pedido da coordenação (03/12/2026), o site usa só o Lattes dos professores.
+// Para voltar a ler o Lattes dos pós-docs, rode com POSDOC_LATTES=1.
+for (const x of process.env.POSDOC_LATTES === "1" ? pos : []) {
   const cv = cvs.get(x.id); if (!cv) continue;
   const desde = +String(x.p.in).slice(0, 4) || 2021;
   cv.itens.filter(i => i.cat === "art" && i.ano >= desde && i.ano <= 2026).forEach(i => addOb(x.p, i.ano, i.ref, i.cat));
