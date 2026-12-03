@@ -152,6 +152,34 @@ f.addEventListener("input",ap)});`;
 
 // ---------- blocos reutilizados ----------
 const corpo = BASE.corpo.map(([n, tit, lat, orc, foto]) => ({ n, tit, lat, orc, foto, f: FICHA_DOC[n] || {} }));
+// Links das obras tirados do próprio currículo Lattes (DOI ou endereço que o docente cadastrou em cada item),
+// lidos da página do Lattes em gerador/lattes/links/<id>.json ([[link, referência], ...]); chave = título normalizado.
+const nTit = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const tituloDaRef = ref => { let r = ref.includes(" . ") ? ref.slice(ref.indexOf(" . ") + 3) : ref.replace(/^([^.;]*?[A-ZÀ-Ý]{2,}[^.;]*?(\.\s?[A-ZÀ-Ý]\.?)*\s*;\s*)*[^.]*?\.\s+/, ""); const m = r.match(/^(.{12,}?[^\s.]{2,})\.\s/); return (m ? m[1] : r.slice(0, 160)).trim(); };
+const LINK_LAT = new Map();
+{
+  const dir = path.join(__dirname, "lattes", "links");
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".json")))
+    for (const [u, ref] of JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))) { const k = nTit(tituloDaRef(ref)).slice(0, 80); if (k.length >= 12 && !LINK_LAT.has(k)) LINK_LAT.set(k, u); }
+  console.log("links cadastrados no Lattes:", LINK_LAT.size);
+}
+const linkLattes = t => { const k = nTit(t).slice(0, 80); if (k.length < 12) return ""; if (LINK_LAT.has(k)) return LINK_LAT.get(k); for (const [c, u] of LINK_LAT) if (c.length >= 30 && k.length >= 30 && (k.startsWith(c) || c.startsWith(k))) return u; return ""; };
+// Anais dos eventos do programa: o link vai para os anais publicados no próprio site ou na página oficial (como em eventos.html).
+const ANAIS = [
+  [/V Semin[aá]rio de Pesquisa em Arquitetura e Urbanismo/i, 2026, "anais-v-seminario.html"],
+  [/Simp[oó]sio Brasil\w*:? ?["\']?Arquitetura,? Cidade,? e Territ[oó]rio/i, 2026, "docs/anais-3-simposio-2026.pdf"],
+  [/Simp[oó]sio Brasil\w*:? ?["\']?Territ[oó]rio,? Cidade,? e (Arquitetura|Ambiente)/i, 2026, "docs/anais-3-simposio-2026.pdf"],
+  [/Simp[oó]sio Brasil\w*:? ?["\']?Territ[oó]rio,? Cidade,? e (Arquitetura|Ambiente)/i, 2024, "https://static.even3.com/download/Anaisdo2SimpsioBrasileiro-TerritrioCidadeeArquitetura.1cea4b89573843ac88e7.pdf"],
+  [/Simp[oó]sio Brasil\w*:? ?["\']?Territ[oó]rio,? Cidade,? e (Arquitetura|Ambiente)/i, 2023, "https://static.even3.com/download/AnaisdoSimpsioBrasileiro-TerritrioCidadeeArquitetura.331cc8799c1f4ff1b580.pdf"],
+  [/Simp[oó]sio Brasileiro:? ?Cidade, Paisagem e a Natureza/i, 2025, "https://www.estantedaanap.org/product-page/anais-do-simpósio-brasileiro-cidade-paisagem-e-a-natureza-vol-i"],
+  [/Tch[aá] Pesquisa/i, 2024, "docs/anais-tcha-pesquisa.pdf"],
+  [/Congresso Brasileiro\W{0,4}Mudan[cç]as Clim[aá]ticas/i, 2025, "https://publicacoes.amigosdanatureza.org.br/index.php/anap/pt_BR/issue/view/372"],
+  [/Congresso Brasileiro\W{0,4}Mudan[cç]as Clim[aá]ticas/i, 2024, "https://publicacoes.amigosdanatureza.org.br/index.php/anap/issue/view/345"],
+  [/Constru[cç][aã]o de Cidades Verdes/i, 2024, "https://static.even3.com/download/CidadesVerdes.a2ab2c3b1650448ca197.pdf"],
+  [/e?min[aá]rio Mato.grossense de Habita|SHIS/i, 2023, "https://www.even3.com.br/anais/9-shis-350324/"],
+  [/Educa[cç][aã]o Ambiental e a Cidade/i, 2023, "https://publicacoes.amigosdanatureza.org.br/index.php/anap/pt_BR/issue/view/318"],
+];
+const linkAnais = (ref, ano) => { const r = ANAIS.find(([re, a]) => re.test(ref) && +ano === a); return r ? r[2] : ""; };
 const coord = ["Jeane Aparecida Rombi de Godoy", "Angelo Palmisano"].map(n => corpo.find(d => d.n === n));
 function cartaoDocente(d) {
   const links = [["Lattes", d.lat], ["ORCID", d.orc], ...(d.f.links || []).filter(l => !/lattes|orcid/i.test(l[0]))].filter(l => l[1]);
@@ -655,17 +683,19 @@ ${anos.map(a => { const l = ev.filter(e => e.ano === a); return `<section class=
     });
     cont.forEach((m, i) => [...m].filter(([k, n]) => n >= 3 && n >= falta[i] * .3 && k.slice(-1) === semAcento(PLAT.nomes[i])[0].toUpperCase()).forEach(([k]) => { chaveDoc.set(k, i); alias.add(k); console.log("grafia de", PLAT.nomes[i], "→", k); }));
   }
-  // Link de acesso de cada obra: DOI ou endereço citado na referência; DOI do OpenAlex (FICHA_2025) pelo título;
-  // senão, busca do título no Google Acadêmico (só produção bibliográfica).
-  const nT = x => semAcento(String(x || "")).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  // Link de acesso de cada obra: DOI ou endereço citado na referência; DOI ou endereço que o docente cadastrou no
+  // Lattes; DOI do OpenAlex (FICHA_2025) pelo título; anais dos eventos do programa; senão, o currículo Lattes do docente.
+  const nT = nTit;
   const OA = Object.values(D("FICHA_2025")).flat().filter(x => x.doi && nT(x.titulo).length >= 20).map(x => [nT(x.titulo), x.doi]);
-  const tituloRef = ref => { let r = ref.includes(" . ") ? ref.slice(ref.indexOf(" . ") + 3) : ref.replace(/^([^.;]*?[A-ZÀ-Ý]{2,}[^.;]*?(\.\s?[A-ZÀ-Ý]\.?)*\s*;\s*)*[^.]*?\.\s+/, ""); const m = r.match(/^(.{12,}?[^\s.]{2,})\.\s/); return (m ? m[1] : r.slice(0, 160)).trim(); };
-  const linkObra = (ref, tec) => {
+  const tituloRef = tituloDaRef;
+  const linkObra = (ref, tec, ano, ds) => {
     const doi = ref.match(/\b(10\.\d{4,9}\/[^\s;,]+[^\s;,.)])/); if (doi) return ["https://doi.org/" + doi[1], "doi"];
     const u = ref.match(/https?:\/\/[^\s;,]+[^\s;,.)]/); if (u) return [u[0], "link"];
+    const l = linkLattes(tituloRef(ref)); if (l) return [l, /doi\.org/.test(l) ? "doi" : "link"];
     const n = nT(ref), o = OA.find(([t]) => n.includes(t)); if (o) return [o[1], "doi"];
-    if (tec) return "";
-    const t = tituloRef(ref); return t.length >= 8 ? ["https://scholar.google.com/scholar?q=" + encodeURIComponent('"' + t + '"'), "busca"] : "";
+    const an = linkAnais(ref, ano); if (an) return [an, "anais"];
+    const c = (ds || []).map(i => corpo.find(x => x.n === PLAT.nomes[i])).find(x => x && x.lat);
+    return c ? [c.lat, "lattes"] : "";
   };
   const AUD = []; globalThis.__AUD = AUD;
   const MAX_AUT = 12; // listas maiores são comissões e pareceres coletivos, não coautoria
@@ -675,7 +705,7 @@ ${anos.map(a => { const l = ev.filter(e => e.ano === a); return `<section class=
     const au = [];
     xs.forEach(x => { const ini = iniDe(x.pre), i = ehDoc(x, ini); au.push([x.sob, x.pre, i >= 0 ? "D" + i : k2(x.k, ini)]); if (i >= 0) d.add(i); else if (xs.length <= MAX_AUT) a.push([k2(x.k, ini), tit(x.sob) + ", " + x.pre]); });
     AUD.push({ ref, ds, au });
-    brutos.push([TEC.has(cat) ? "tec" : "pub", cat, ano, ref, q || "", [...d].sort((x, y) => x - y), a, linkObra(ref, TEC.has(cat))]);
+    brutos.push([TEC.has(cat) ? "tec" : "pub", cat, ano, ref, q || "", [...d].sort((x, y) => x - y), a, linkObra(ref, TEC.has(cat), ano, ds)]);
   });
   PROJ.forEach(p => {
     const d = new Set((p.docs || []).map(n => PLAT.nomes.indexOf(n)).filter(i => i >= 0)), a = [];
@@ -728,7 +758,7 @@ ${anos.map(a => { const l = ev.filter(e => e.ano === a); return `<section class=
     const [sob, pre] = v[0].split(/,\s*/);
     v[0] = /\b[A-ZÀ-Ý]\.(\s|$)/.test(pre) || !pre ? tit(sob) + ", " + pre.toUpperCase() : tit(pre.replace(/\.$/, "")).replace(/ (De|Da|Do|Dos|Das|E) /g, m => m.toLowerCase()) + " " + tit(sob).replace(/^(De|Da|Do) /, m => m.toLowerCase());
   }
-  { const L = W.map(w => w[7] && w[7][1] || "sem"); console.log("links do mapa:", ["doi", "link", "busca", "sem"].map(k => k + " " + L.filter(x => x === k).length).join(", ")); }
+  { const L = W.map(w => w[7] && w[7][1] || "sem"); console.log("links do mapa:", ["doi", "link", "anais", "lattes", "sem"].map(k => k + " " + L.filter(x => x === k).length).join(", ")); }
   globalThis.__MAPA = "const MAPA = " + JSON.stringify({ doc, pes, W }) + ";\n";
   globalThis.__REDE = { doc, pes, W };
   if (recusados.size) console.log("homônimos separados de discentes/egressos:", [...recusados].map(([k, n]) => k + (n > 1 ? " (" + n + ")" : "")).join("; "));
@@ -1186,12 +1216,12 @@ const ENTRADA = { "Jeane Aparecida Rombi de Godoy": 2019 }, FICHA_2025 = D("FICH
       .filter(a => a.ano >= entrada && !vistos.has(chaveT(a.t)) && vistos.add(chaveT(a.t)))
       .sort((a, b) => b.ano - a.ano || titulo(a.t).localeCompare(titulo(b.t), "pt-BR"));
     const anosArt = Array.from({ length: 2026 - entrada + 1 }, (_, j) => entrada + j);
-    const artLi = a => { const tt = titulo(a.t), href = a.doi || `https://scholar.google.com/scholar?q=${encodeURIComponent('"' + tt + '"')}`;
-      return `<li data-ano="${a.ano}"><span class="tag">${a.ano}</span> <a class="art-t" href="${esc(href)}" target="_blank" rel="noopener">${esc(tt)}</a> <span class="meta">${esc(a.rev)}${a.issn ? " · ISSN " + esc(a.issn) : ""}</span> <a class="art-lk" href="${esc(href)}" target="_blank" rel="noopener">${a.doi ? "Abrir pelo DOI ↗" : "Localizar no Google Acadêmico ↗"}</a></li>`; };
+    const artLi = a => { const tt = titulo(a.t), lk = a.doi ? [a.doi, "doi"] : (l => l ? [l, /doi\.org/.test(l) ? "doi" : "link"] : d.lat ? [d.lat, "lattes"] : ["", ""])(linkLattes(a.t)), href = lk[0];
+      return `<li data-ano="${a.ano}"><span class="tag">${a.ano}</span> <a class="art-t" href="${esc(href)}" target="_blank" rel="noopener">${esc(tt)}</a> <span class="meta">${esc(a.rev)}${a.issn ? " · ISSN " + esc(a.issn) : ""}</span> <a class="art-lk" href="${esc(href)}" target="_blank" rel="noopener">${lk[1] === "doi" ? "Abrir pelo DOI ↗" : lk[1] === "link" ? "Acessar ↗" : "Ver no currículo Lattes ↗"}</a></li>`; };
     const ultAno = arts.length ? arts[0].ano : 2026;
     const artHtml = `<div class="ano-abas" data-filtro-ano="art-${slugN(d.n)}" role="tablist" aria-label="Artigos por ano">${anosArt.map(y => { const n = arts.filter(a => a.ano === y).length; return `<button type="button" role="tab" data-ano="${y}" aria-selected="${y === ultAno}">${y} <small>${n}</small></button>`; }).join("")}<button type="button" role="tab" data-ano="todos" aria-selected="false">Todos <small>${arts.length}</small></button></div>
 <ul class="lista card art-lista" id="art-${slugN(d.n)}">${arts.map(artLi).join("")}<li class="art-vazio" hidden>Nenhum artigo registrado neste ano.${entrada < 2021 ? " A base do site começa em 2021 (Coleta CAPES); os anos anteriores entram quando o Lattes completo for carregado." : ""}</li></ul>
-<p class="meta">Desde ${entrada}, ano de entrada no programa. 2021–2024: Coleta CAPES; desde 2025: OpenAlex pelo ORCID e Currículo Lattes (${esc(D("PLAT").fonte.replace(/^.*versão de /, ""))}). Quando não há DOI, o link procura o título no Google Acadêmico.</p>`;
+<p class="meta">Desde ${entrada}, ano de entrada no programa. 2021–2024: Coleta CAPES; desde 2025: OpenAlex pelo ORCID e Currículo Lattes (${esc(D("PLAT").fonte.replace(/^.*versão de /, ""))}). Cada título abre pelo DOI ou pelo endereço cadastrados no Lattes; quando o Lattes não traz nenhum dos dois, o link leva ao currículo Lattes.</p>`;
     const bks = BANCAS.filter(b => b.banca.some(m => mesmo(m[0])) || mesmo(b.or) || mesmo(b.co));
     const links = [["Lattes", d.lat], ["ORCID", d.orc], ...(d.f.links || []).filter(l => !/lattes|orcid/i.test(l[0]))].filter(l => l[1]);
     const oE = egr.filter(p => mesmo(p.or)), oD = dis.filter(p => mesmo(p.or)), cE = egr.filter(p => !mesmo(p.or) && mesmo(p.co)), cD = dis.filter(p => !mesmo(p.or) && mesmo(p.co));
