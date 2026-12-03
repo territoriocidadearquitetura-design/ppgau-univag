@@ -8,8 +8,12 @@ if (!SRC || !OUT) { console.error("uso: node build.js <portal> <saida>"); proces
 // ---------- dados do portal ----------
 const ctx = { console, window: {}, document: { getElementById: () => null, addEventListener() {} }, location: { hash: "" } };
 vm.createContext(ctx);
+// Produção e projetos lidos do Lattes: a versão mais nova fica em gerador/lattes (gerada por lattes/ler-lattes.js)
+// e substitui a do portal; lattes-ajustes.js completa FICHA_2025, PESSOAS e os totais que dependem deles.
+const LAT = path.join(__dirname, "lattes"), deLat = f => fs.existsSync(path.join(LAT, f + ".js")) && /lattes$/.test(f) ? path.join(LAT, f + ".js") : path.join(SRC, f + ".js");
 for (const f of ["questoes", "ficha", "emdados", "fichas", "impacto", "pessoas", "historia", "projlattes", "prodlattes", "prod"])
-  vm.runInContext(fs.readFileSync(path.join(SRC, f + ".js"), "utf8"), ctx, { filename: f + ".js" });
+  vm.runInContext(fs.readFileSync(deLat(f), "utf8"), ctx, { filename: f + ".js" });
+if (fs.existsSync(path.join(LAT, "lattes-ajustes.js"))) vm.runInContext(fs.readFileSync(path.join(LAT, "lattes-ajustes.js"), "utf8"), ctx, { filename: "lattes-ajustes.js" });
 const D = n => vm.runInContext(n, ctx);
 const BASE = D("BASE"), PG_INFO = D("PG_INFO"), PG_DOCS = D("PG_DOCS"), FICHA_DOC = D("FICHA_DOC"), PESSOAS = D("PESSOAS"),
   HIST = D("HIST"), HIST_CAT = D("HIST_CAT"), PROJ = D("PROJ"), IMPACTO = D("IMPACTO"), EVENTOS = D("EVENTOS"), REDE = D("REDE"), ATUALIZ = D("ATUALIZ");
@@ -1187,7 +1191,7 @@ const ENTRADA = { "Jeane Aparecida Rombi de Godoy": 2019 }, FICHA_2025 = D("FICH
     const ultAno = arts.length ? arts[0].ano : 2026;
     const artHtml = `<div class="ano-abas" data-filtro-ano="art-${slugN(d.n)}" role="tablist" aria-label="Artigos por ano">${anosArt.map(y => { const n = arts.filter(a => a.ano === y).length; return `<button type="button" role="tab" data-ano="${y}" aria-selected="${y === ultAno}">${y} <small>${n}</small></button>`; }).join("")}<button type="button" role="tab" data-ano="todos" aria-selected="false">Todos <small>${arts.length}</small></button></div>
 <ul class="lista card art-lista" id="art-${slugN(d.n)}">${arts.map(artLi).join("")}<li class="art-vazio" hidden>Nenhum artigo registrado neste ano.${entrada < 2021 ? " A base do site começa em 2021 (Coleta CAPES); os anos anteriores entram quando o Lattes completo for carregado." : ""}</li></ul>
-<p class="meta">Desde ${entrada}, ano de entrada no programa. 2021–2024: Coleta CAPES; desde 2025: OpenAlex pelo ORCID, com DOI. Quando não há DOI, o link procura o título no Google Acadêmico.</p>`;
+<p class="meta">Desde ${entrada}, ano de entrada no programa. 2021–2024: Coleta CAPES; desde 2025: OpenAlex pelo ORCID e Currículo Lattes (${esc(D("PLAT").fonte.replace(/^.*versão de /, ""))}). Quando não há DOI, o link procura o título no Google Acadêmico.</p>`;
     const bks = BANCAS.filter(b => b.banca.some(m => mesmo(m[0])) || mesmo(b.or) || mesmo(b.co));
     const links = [["Lattes", d.lat], ["ORCID", d.orc], ...(d.f.links || []).filter(l => !/lattes|orcid/i.test(l[0]))].filter(l => l[1]);
     const oE = egr.filter(p => mesmo(p.or)), oD = dis.filter(p => mesmo(p.or)), cE = egr.filter(p => !mesmo(p.or) && mesmo(p.co)), cD = dis.filter(p => !mesmo(p.or) && mesmo(p.co));
@@ -1487,6 +1491,16 @@ fs.cpSync(SRC, path.join(OUT, "dados"), { recursive: true, filter: s => !/[\\/]\
 // (pedido da coordenação em 14/11/2026). Nada é alterado na planilha da coleta nem nas respostas.
 {
   const troca = (arq, fn) => { const f = path.join(OUT, "dados", arq); fs.writeFileSync(f, fn(fs.readFileSync(f, "utf8"))); };
+  // Lattes mais recente (gerador/lattes) também na cópia do portal.
+  for (const f of ["prodlattes.js", "projlattes.js", "lattes-ajustes.js"]) if (fs.existsSync(path.join(LAT, f))) fs.copyFileSync(path.join(LAT, f), path.join(OUT, "dados", f));
+  if (fs.existsSync(path.join(LAT, "lattes-ajustes.js"))) {
+    const DL = D("PLAT").fonte.replace(/^.*versão de /, ""), [dd, mm] = DL.split("/");
+    troca("index.html", t => t.replace(/(<script src="relatorio\.js[^"]*"><\/script>)/, `$1\n<script src="lattes-ajustes.js?v=${DL.split("/").reverse().join("")}"></script>`)
+      .replace(/(prodlattes|projlattes)\.js\?v=\d+/g, `$1.js?v=${DL.split("/").reverse().join("")}`));
+    troca("prod.js", t => t.replace("Os números abaixo vêm de bases abertas (OpenAlex e site do programa) e são um piso: a produção completa aparece quando o Coleta 2025 e o Lattes de cada docente forem conferidos.", `Os números abaixo juntam o OpenAlex e os currículos Lattes dos docentes (versão de ${DL}); a contagem oficial vem com o Coleta 2025.`)
+      .replace("*2026 até 17/10.", `*2026 até ${dd}/${mm}.`).replace("const meses = 21.5,", `const meses = ${((+DL.split("/")[2] - 2025) * 12 + +mm - 1 + +dd / 30).toFixed(1)},`).replace("Fonte: OpenAlex, pelo ORCID dos docentes.", `Fonte: OpenAlex (ORCID) e currículos Lattes dos docentes, ${DL}.`)
+      .replace("Livros e capítulos ainda não aparecem porque o OpenAlex quase não indexa livros nacionais: entram com o Lattes de cada docente. Fonte: OpenAlex e site do programa, 17/10/2026.", `Livros, capítulos e trabalhos em anais vêm do Lattes de cada docente, já que o OpenAlex quase não indexa livros nacionais. Fonte: OpenAlex e currículos Lattes, ${DL}.`));
+  }
   const rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   troca("pessoas.js", t => { for (const n of NAO_MATRICULADOS) { const r = new RegExp(`\\{"n":"${rx(n)}"[^{}]*(\\{[^{}]*\\}[^{}]*)*\\},?`); if (!r.test(t)) throw new Error("pessoas.js: não achei " + n); t = t.replace(r, ""); } return t.replace(/,\]/g, "]"); });
   troca("emdados.js", t => { for (const n of NAO_MATRICULADOS) t = t.replace(new RegExp(`\\["${rx(n)}", "[^"]*", \\[[^\\]]*\\], "[^"]*", "[^"]*"\\],? ?`), ""); return t.replace(/, \]/g, "]"); });
